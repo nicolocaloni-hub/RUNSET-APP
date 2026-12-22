@@ -3,6 +3,7 @@ import { Bell, Clapperboard, Map as MapIcon, MoreHorizontal, Plus, Users, X } fr
 import { useProduction } from "../hooks/useProduction";
 import { useRunnerGps } from "../hooks/useRunnerGps";
 import { eventText } from "../lib/events";
+import { enqueue, flushQueue, readQueue } from "../lib/pickupQueue";
 import { usePrefs } from "../lib/preferences";
 import { runnerColors } from "../lib/runners";
 import { NotificationService } from "../services/NotificationService";
@@ -36,25 +37,6 @@ import { primaryButton, secondaryButton } from "./ui";
 type Editor = { type: "SET" | Category; entity?: Person | SetPoint; location?: Location };
 type Panel = "people" | "sets" | "activity" | "settings" | null;
 const GPS_CONSENT_KEY = "runset:gps-consent:v1";
-
-// Pickups confirmed without signal wait on this device and are sent when the network is back.
-const queueKey = (productionId: string) => `runset:pickup-queue:${productionId}`;
-function readQueue(productionId: string): string[] {
-  try {
-    const value = JSON.parse(localStorage.getItem(queueKey(productionId)) ?? "[]");
-    return Array.isArray(value) ? value.filter((id) => typeof id === "string") : [];
-  } catch {
-    return [];
-  }
-}
-function writeQueue(productionId: string, ids: string[]) {
-  try {
-    if (ids.length) localStorage.setItem(queueKey(productionId), JSON.stringify(ids));
-    else localStorage.removeItem(queueKey(productionId));
-  } catch {
-    /* Storage blocked: the pickup stays only in memory for this session. */
-  }
-}
 
 export function CenteredMessage({ text, children }: { text: string; children?: React.ReactNode }) {
   return (
@@ -239,7 +221,7 @@ function Workspace({
         await run(() => actions.confirmPickup(person.id));
       } catch (cause) {
         if (errorCode(cause) !== "network") throw cause;
-        writeQueue(productionId, [...new Set([...readQueue(productionId), person.id])]);
+        enqueue(productionId, person.id);
         setNotice(t("offline_queued", { name: person.name }));
       }
       setDismissed((s) => new Set(s).add(person.id));
@@ -250,23 +232,13 @@ function Workspace({
     if (producer) return;
     let sending = false;
     const flush = async () => {
-      const queued = readQueue(productionId);
-      if (sending || queued.length === 0 || !navigator.onLine) return;
+      if (sending || readQueue(productionId).length === 0 || !navigator.onLine) return;
       sending = true;
-      const left: string[] = [];
-      for (const id of queued) {
-        try {
-          await actions.confirmPickup(id);
-        } catch (cause) {
-          if (errorCode(cause) === "network") left.push(id);
-        }
-      }
-      writeQueue(productionId, left);
+      const { sent, refused } = await flushQueue(productionId, actions.confirmPickup, (cause) => errorCode(cause) === "network");
       sending = false;
-      if (left.length < queued.length) {
-        setNotice(t("offline_sent"));
-        void run(async () => undefined);
-      }
+      if (refused.length) setLocalError(t("offline_refused", { reason: tError(errorCode(refused[0])) }));
+      if (sent) setNotice(t("offline_sent"));
+      if (sent || refused.length) void run(async () => undefined);
     };
     void flush();
     window.addEventListener("online", flush);
@@ -275,7 +247,7 @@ function Workspace({
       window.removeEventListener("online", flush);
       clearInterval(timer);
     };
-  }, [producer, productionId, run, t]);
+  }, [producer, productionId, run, t, tError]);
   const makeInvite = (runner: Person) => {
     if (!window.confirm(t("invite_confirm", { name: runner.name }))) return;
     void attempt(async () => {
