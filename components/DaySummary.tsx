@@ -1,17 +1,9 @@
 import React from "react";
 import { Download } from "lucide-react";
 import { toCsv } from "../lib/csv";
+import { delayMinutes } from "../lib/delay";
 import { usePrefs } from "../lib/preferences";
 import type { Person } from "../types";
-
-/** Minutes between the call time ("07:15") and the actual pickup, on the pickup's own date. */
-function delayMinutes(person: Person): number | undefined {
-  if (!person.pickupTime || !person.recoveredAt) return undefined;
-  const [hours, minutes] = person.pickupTime.split(":").map(Number);
-  const called = new Date(person.recoveredAt);
-  called.setHours(hours, minutes, 0, 0);
-  return Math.round((person.recoveredAt - called.getTime()) / 60_000);
-}
 
 /** End-of-day report for the producer: pickups, delays and km per runner, downloadable as CSV. */
 export default function DaySummary({
@@ -56,7 +48,7 @@ export default function DaySummary({
     link.href = url;
     link.download = `RunSet - ${productionName} - ${t("day_label", { day: dayNumber })}.csv`;
     link.click();
-    URL.revokeObjectURL(url);
+    setTimeout(() => URL.revokeObjectURL(url), 10_000); // Safari starts the download late
   };
 
   if (runners.length === 0 && others.length === 0) {

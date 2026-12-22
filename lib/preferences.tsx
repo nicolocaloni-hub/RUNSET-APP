@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useMemo, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { Language, TranslationKey, translations } from "../translations";
 
 type MapTheme = "light" | "dark";
@@ -40,6 +40,10 @@ export function PreferencesProvider({ children }: { children: React.ReactNode })
   });
   const [mapTheme, setTheme] = useState<MapTheme>(() => (stored("runset_map_theme") === "dark" ? "dark" : "light"));
 
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
+
   const t = useCallback(
     (key: TranslationKey, params?: Record<string, string | number>) => {
       let value = translations[language][key] ?? key;
@@ -57,7 +61,6 @@ export function PreferencesProvider({ children }: { children: React.ReactNode })
       setLanguage: (next) => {
         setLang(next);
         store("runset_lang", next);
-        document.documentElement.lang = next;
       },
       mapTheme,
       setMapTheme: (next) => {

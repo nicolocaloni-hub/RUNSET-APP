@@ -74,7 +74,11 @@ export function useRunnerGps(productionId: string, enabled: boolean, onDenied: (
     const heartbeat = setInterval(fresh, HEARTBEAT_MS);
     const lock = async () => {
       try {
-        if ("wakeLock" in navigator && !document.hidden) wake = await navigator.wakeLock.request("screen");
+        if (!("wakeLock" in navigator) || document.hidden) return;
+        const next = await navigator.wakeLock.request("screen");
+        // Sharing stopped while the browser was answering: do not keep the screen on.
+        if (alive) wake = next;
+        else void next.release();
       } catch {
         /* Optional: not every browser or battery mode allows it. */
       }
