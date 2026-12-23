@@ -1,25 +1,39 @@
-<!-- Supabase → Authentication → Emails → Templates → "Reset password"
-     Oggetto: Scegli una nuova password per RunSet -->
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F2F4F7;padding:32px 16px;font-family:Arial,Helvetica,sans-serif;">
-  <tr>
-    <td align="center">
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#ffffff;border-radius:16px;overflow:hidden;">
-        <tr>
-          <td style="background:#0D1B2A;padding:24px 28px;color:#ffffff;font-size:24px;font-weight:bold;">
-            RunSet<span style="color:#FF5B1F;">.</span>
-          </td>
-        </tr>
-        <tr>
-          <td style="padding:28px;color:#0D1B2A;font-size:15px;line-height:1.6;">
-            <p style="margin:0 0 16px;font-size:20px;font-weight:bold;">Recupera la password</p>
-            <p style="margin:0 0 24px;">Abbiamo ricevuto una richiesta di recupero password per il tuo account RunSet. Apri il link e scegli una nuova password.</p>
-            <p style="margin:0 0 24px;">
-              <a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#FF5B1F;color:#0D1B2A;text-decoration:none;font-weight:bold;padding:14px 24px;border-radius:12px;">Scegli una nuova password</a>
-            </p>
-            <p style="margin:0;color:#5B6675;font-size:13px;">Se non hai chiesto tu il recupero, ignora questa email: la password attuale resta valida.</p>
-          </td>
-        </tr>
-      </table>
-    </td>
-  </tr>
+<!-- Supabase > Authentication > Email Templates > "Reset password"
+     Oggetto: Scegli una nuova password SmartSet
+     Condiviso da RunSet, Smart Scheduling Pro e Plan Budget Pro: il nome dell'app dipende da RedirectTo. -->
+{{ $app := "SmartSet" }}{{ if eq .RedirectTo "https://runset.smart-set.it" "https://runset.smart-set.it/" "https://runset-app.vercel.app" "https://runset-app.vercel.app/" }}{{ $app = "RunSet" }}{{ else if eq .RedirectTo "https://schedulingpro.smart-set.it/?sb_confirmed=1" "https://schedulingpro.smart-set.it/?sb_recovery=1" }}{{ $app = "Smart Scheduling Pro" }}{{ else if eq .RedirectTo "https://planbudgetpro.smart-set.it/?sb_confirmed=1" "https://planbudgetpro.smart-set.it/?sb_recovery=1" }}{{ $app = "Plan Budget Pro" }}{{ end }}<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light only">
+<meta name="supported-color-schemes" content="light only">
+<title>Scegli una nuova password SmartSet</title>
+</head>
+<body style="margin:0;padding:0;background-color:#F4F1EA;">
+<div style="display:none;max-height:0;overflow:hidden;">Hai chiesto di cambiare la password del tuo account.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#F4F1EA">
+<tr><td align="center" style="padding:32px 16px;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:480px;">
+    <tr><td bgcolor="#1C1C1C" style="padding:22px 24px;">
+      <div style="font-family:'Courier New',monospace;font-size:12px;line-height:16px;letter-spacing:2px;color:#E2DACA;">SMARTSET</div>
+      <div style="font-family:'Arial Narrow',Arial,Helvetica,sans-serif;font-size:28px;line-height:34px;font-weight:bold;color:#F4F1EA;">{{ if eq $app "SmartSet" }}Il tuo account{{ else }}{{ $app }}{{ end }}</div>
+    </td></tr>
+    <tr><td><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td height="8" bgcolor="#F7D44C" style="font-size:0;line-height:8px;">&nbsp;</td><td height="8" bgcolor="#3B5BA9" style="font-size:0;line-height:8px;">&nbsp;</td><td height="8" bgcolor="#3F7A45" style="font-size:0;line-height:8px;">&nbsp;</td><td height="8" bgcolor="#F2A99A" style="font-size:0;line-height:8px;">&nbsp;</td></tr></table></td></tr>
+    <tr><td bgcolor="#FFFFFF" style="padding:28px 24px;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:24px;color:#1C1C1C;">
+      <h1 style="margin:0 0 12px;font-size:22px;line-height:28px;color:#1C1C1C;">Scegli una nuova password</h1>
+      <p style="margin:0 0 24px;">Hai chiesto di recuperare la password del tuo account {{ $app }}. Apri il link <strong>nello stesso browser</strong> da cui l&rsquo;hai chiesto.</p>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+        <td align="center" bgcolor="#1C1C1C">
+          <a href="{{ .ConfirmationURL }}" style="display:block;padding:14px 24px;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:20px;font-weight:bold;color:#F4F1EA;text-decoration:none;">Scegli una nuova password</a>
+        </td>
+      </tr></table>
+      <p style="margin:16px 0 0;font-size:14px;line-height:21px;color:#4A4740;">La nuova password vale per RunSet, Smart Scheduling Pro e Plan Budget Pro.</p>
+      <p style="margin:16px 0 0;font-size:14px;line-height:21px;color:#4A4740;">Il link scade presto e funziona una volta sola. Non l&rsquo;hai chiesto tu? Ignora questo messaggio: la password attuale resta valida.</p>
+    </td></tr>
+    <tr><td align="center" style="padding:20px 24px 0;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:19px;color:#4A4740;">SmartSet &middot; strumenti per il cinema indipendente<br><a href="https://www.smart-set.it" style="color:#4A4740;">www.smart-set.it</a></td></tr>
+  </table>
+</td></tr>
 </table>
+</body>
+</html>

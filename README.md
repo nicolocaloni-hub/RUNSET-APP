@@ -37,7 +37,7 @@ Lo schema è in `supabase/migrations/`; i test di schema e RLS sono in `supabase
 1. Applica le migrazioni di `supabase/migrations/` in ordine (SQL Editor oppure `supabase db push`).
 2. In **Authentication → Sign In / Providers**: abilita **Allow anonymous sign-ins** (serve ai runner).
 3. In **Authentication → URL Configuration**: imposta **Site URL** a `https://runset-app.vercel.app` e aggiungi l'URL di sviluppo (`http://127.0.0.1:3000`) ai Redirect URLs.
-4. Email: il server SMTP integrato di Supabase invia solo agli indirizzi del team. Per conferma account e recupero password verso utenti esterni configura un SMTP personalizzato (ad esempio Resend) in **Authentication → SMTP**. In alternativa disattiva la conferma email; il recupero password resterà comunque non disponibile.
+4. Email: il server SMTP integrato di Supabase invia solo agli indirizzi del team. Per gli utenti esterni configura un SMTP personalizzato (ad esempio Resend) in **Authentication → SMTP**, poi incolla i modelli di `supabase/templates/` in **Authentication → Email Templates** (pannello e oggetto sono indicati in cima a ogni file). Il progetto Supabase è condiviso con Smart Scheduling Pro e Plan Budget Pro: i modelli valgono per tutte e tre le app e ricavano il nome dell'app da `RedirectTo`. Se cambia il dominio di un'app, aggiornalo anche lì e nei Redirect URLs.
 5. Su Vercel imposta `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` (Production e Preview) e rimuovi le vecchie variabili Neon (`DATABASE_URL`).
 
 ## Sviluppo
