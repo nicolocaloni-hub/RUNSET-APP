@@ -3,6 +3,7 @@ import { ChevronRight, Clapperboard, LogOut, Plus } from "lucide-react";
 import { usePrefs } from "../lib/preferences";
 import { actions, errorCode, type Membership } from "../services/store";
 import { UserRole } from "../types";
+import LoginBackdrop from "./LoginBackdrop";
 import { field, fieldLabel, primaryButton, secondaryButton } from "./ui";
 
 /** Lists the user's productions; producers can also create a new one here. */
@@ -39,8 +40,11 @@ export default function ProductionPicker({
   }
 
   return (
-    <main className="flex h-[100dvh] items-start justify-center overflow-y-auto bg-white p-5">
-      <div className="my-auto w-full max-w-md space-y-6 py-8">
+    <main className="relative flex h-[100dvh] flex-col overflow-y-auto overscroll-none bg-ground">
+      <LoginBackdrop />
+      {/* Same placement as the login card: the backdrop centers the cars in the space it leaves free. */}
+      <div aria-hidden="true" className="min-h-[156px] flex-1 md:hidden" />
+      <div className="relative mx-auto w-full max-w-md space-y-6 rounded-t-[26px] bg-white p-5 shadow-sheet md:my-auto md:ml-[8vw] md:rounded-[26px] md:shadow-float">
         <h1 className="flex items-center gap-3 text-3xl font-black tracking-tight">
           <Clapperboard className="text-signal-text" />
           {t("productions_title")}
@@ -66,7 +70,7 @@ export default function ProductionPicker({
         </div>
         {canCreate &&
           (creating ? (
-            <form onSubmit={create} className="space-y-4 rounded-2xl border border-line bg-ground p-5">
+            <form onSubmit={create} className="space-y-4">
               <h2 className="text-xl font-semibold">{t("production_new")}</h2>
               <label className={fieldLabel}>
                 {t("production_name")}
@@ -105,10 +109,18 @@ export default function ProductionPicker({
               {t("production_new")}
             </button>
           ))}
-        <button type="button" onClick={() => void onSignOut()} className="flex items-center gap-2 text-sm text-muted">
-          <LogOut size={16} />
-          {t("sign_out")}
-        </button>
+        <div className="flex items-center justify-between gap-3">
+          <button type="button" onClick={() => void onSignOut()} className="flex items-center gap-2 text-sm text-muted">
+            <LogOut size={16} />
+            {t("sign_out")}
+          </button>
+          <p className="text-[11px] text-muted">
+            {t("map_credit")}{" "}
+            <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer" className="underline">
+              OpenStreetMap
+            </a>
+          </p>
+        </div>
       </div>
     </main>
   );
